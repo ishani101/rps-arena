@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RPS Arena · Rock Paper Scissors</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5"/></symbol>
+      <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
+      <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="m17 9 5 6m0-6-5 6"/></symbol>
+      <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></symbol>
+      <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H4.5a3 3 0 0 0 3.5 4M16 6h3.5a3 3 0 0 1-3.5 4M12 13v4M8 21h8M9 17h6"/></symbol>
+      <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"/></symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4V8Z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="sky" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+
+  <main class="app">
+    <header class="top">
+      <div class="logo"><span>✊</span><span>✋</span><span>✌️</span><b>RPS Arena</b></div>
+      <div class="top-actions">
+        <button class="pill-btn" id="helpBtn" aria-label="How to play"><svg class="i"><use href="#i-help"/></svg></button>
+        <button class="pill-btn" id="soundBtn" aria-label="Mute sound"><svg class="i"><use href="#i-sound"/></svg></button>
+      </div>
+    </header>
+
+    <section class="settings" aria-label="Match settings">
+      <div class="seg" id="modeSeg" aria-label="Match length">
+        <button data-v="3" class="on">First to 3</button>
+        <button data-v="5">First to 5</button>
+        <button data-v="0">Endless</button>
+      </div>
+      <div class="seg" id="levelSeg" aria-label="Computer level">
+        <button data-v="easy" class="on" title="The computer picks at random">😊 Easy</button>
+        <button data-v="smart" title="The computer learns your habits">🧠 Smart</button>
+      </div>
+    </section>
+
+    <!-- scoreboard -->
+    <section class="board">
+      <div class="side you">
+        <button class="avatar me" id="profileBtn" title="Edit your name and photo" aria-label="Edit your profile">
+          <span class="avatar-img" id="youAvatar"><svg class="i"><use href="#i-user"/></svg></span>
+          <span class="edit-badge"><svg class="i"><use href="#i-edit"/></svg></span>
+        </button>
+        <div><p class="who" id="youName">You</p><p class="score" id="youScore">0</p></div>
+      </div>
+      <div class="mid">
+        <p class="round" id="roundLabel">Round 1</p>
+        <p class="target" id="targetLabel">First to 3 wins</p>
+        <div class="streak" id="streak"></div>
+      </div>
+      <div class="side cpu">
+        <div><p class="who">CPU</p><p class="score" id="cpuScore">0</p></div>
+        <div class="avatar"><svg class="i"><use href="#i-cpu"/></svg></div>
+      </div>
+    </section>
+
+    <!-- the arena where hands appear -->
+    <section class="arena" id="arena">
+      <div class="hand-slot you-hand"><span class="hand" id="youHand">✊</span><span class="label" id="youPick">Your pick</span></div>
+      <div class="vs" id="vs">VS</div>
+      <div class="hand-slot cpu-hand"><span class="hand flip" id="cpuHand">✊</span><span class="label" id="cpuPick">CPU</span></div>
+      <p class="message" id="message" aria-live="polite">Choose rock, paper or scissors!</p>
+    </section>
+
+    <!-- player choices -->
+    <section class="choices" aria-label="Your move">
+      <button class="choice rock" data-move="rock"><span class="emoji">✊</span><b>Rock</b><kbd>R</kbd></button>
+      <button class="choice paper" data-move="paper"><span class="emoji">✋</span><b>Paper</b><kbd>P</kbd></button>
+      <button class="choice scissors" data-move="scissors"><span class="emoji">✌️</span><b>Scissors</b><kbd>S</kbd></button>
+    </section>
+
+    <section class="history-row">
+      <div class="history" id="history" aria-label="Last rounds"></div>
+      <button class="restart" id="restartBtn"><svg class="i"><use href="#i-restart"/></svg> Restart</button>
+    </section>
+
+    <p class="career" id="career"></p>
+  </main>
+
+  <!-- match over -->
+  <div class="modal" id="matchModal" hidden>
+    <div class="modal-card" role="dialog" aria-labelledby="matchTitle">
+      <div class="winner-pic" id="winnerPic" hidden></div>
+      <div class="big-emoji" id="matchEmoji">🏆</div>
+      <h2 id="matchTitle">You win the match!</h2>
+      <p id="matchText">3 – 1 against the computer.</p>
+      <div class="match-stats" id="matchStats"></div>
+      <button class="play-again" id="againBtn"><svg class="i"><use href="#i-restart"/></svg> Play again</button>
+    </div>
+  </div>
+
+  <!-- rules -->
+  <div class="modal" id="helpModal" hidden>
+    <div class="modal-card rules" role="dialog" aria-labelledby="helpTitle">
+      <button class="close" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
+      <h2 id="helpTitle">How to play</h2>
+      <ul>
+        <li><span>✊</span> Rock crushes <b>Scissors</b></li>
+        <li><span>✋</span> Paper covers <b>Rock</b></li>
+        <li><span>✌️</span> Scissors cut <b>Paper</b></li>
+      </ul>
+      <p>Same pick = draw. Choose <b>First to 3</b>, <b>First to 5</b> or <b>Endless</b>. On <b>Smart</b> the computer watches which move you usually play next and tries to beat it, so mix it up!</p>
+      <p class="keys">Keys: <kbd>R</kbd> <kbd>P</kbd> <kbd>S</kbd> (or <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>) · <kbd>Enter</kbd> play again</p>
+    </div>
+  </div>
+
+  <!-- profile -->
+  <div class="modal" id="profileModal" hidden>
+    <form class="modal-card profile" id="profileForm" role="dialog" aria-labelledby="profileTitle">
+      <button type="button" class="close" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button>
+      <h2 id="profileTitle">Your player profile</h2>
+      <p>Add your name and a photo. They show on the scoreboard and when you win.</p>
+      <div class="photo-pick">
+        <label class="photo-big" id="photoPreview" title="Choose a photo">
+          <svg class="i"><use href="#i-user"/></svg>
+          <input type="file" id="photoInput" accept="image/*" hidden />
+          <span class="cam"><svg class="i"><use href="#i-camera"/></svg></span>
+        </label>
+        <div class="photo-actions">
+          <label class="mini-btn" for="photoInput"><svg class="i"><use href="#i-camera"/></svg> Choose photo</label>
+          <button type="button" class="mini-btn ghost" id="photoRemove" hidden><svg class="i"><use href="#i-trash"/></svg> Remove</button>
+        </div>
+      </div>
+      <label class="name-field">Your name
+        <input id="nameInput" maxlength="16" placeholder="e.g. Isha" autocomplete="nickname" />
+      </label>
+      <button class="play-again" type="submit">Save profile</button>
+    </form>
+  </div>
+
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <script src="script.js"></script>
+</body>
+</html>
